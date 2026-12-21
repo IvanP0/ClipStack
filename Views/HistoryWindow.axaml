@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        x:Class="ClipboardApp.HistoryWindow"
+        Title="ClipStack"
+        Width="380" Height="480"
+        CanResize="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        RequestedThemeVariant="Dark"
+        TransparencyLevelHint="AcrylicBlur, Transparent"
+        Background="Transparent">
+    <Panel Background="#801E1E22">
+        <DockPanel Margin="12">
+
+        <!-- Header -->
+            <StackPanel DockPanel.Dock="Top" Margin="4,0,4,10" Spacing="2">
+                <TextBlock Text="Clipboard history"
+                           FontSize="16" FontWeight="SemiBold" Foreground="#F2F2F5"/>
+                <TextBlock Text="Double-click an item to copy it"
+                           FontSize="11" Foreground="#8A8A93"/>
+            </StackPanel>
+
+            <!-- List -->
+            <ListBox x:Name="HistoryList"
+                     DoubleTapped="HistoryList_DoubleTapped"
+                     Background="Transparent">
+
+                <ListBox.Styles>
+                    <!-- each row: rounded card with a gap below -->
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Setter Property="Margin" Value="0,0,0,6"/>
+                        <Setter Property="CornerRadius" Value="8"/>
+                        <Setter Property="Background" Value="#2A2A30"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#34343C"/>
+                    </Style>
+                    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#3D4A6B"/>
+                    </Style>
+                </ListBox.Styles>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="sys:String">
+                        <TextBlock Text="{Binding}"
+                                   FontSize="13"
+                                   Foreground="#E6E6EA"
+                                   TextWrapping="Wrap"
+                                   MaxLines="2"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Panel>
+</Window>
