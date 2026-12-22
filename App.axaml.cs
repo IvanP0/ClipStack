@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ClipboardApp.Services;
+using Avalonia.Threading;
 
 namespace ClipboardApp;
 
@@ -12,6 +13,7 @@ public partial class App : Application
     private HistoryWindow? _window;
     private ClipboardHistory? _history;
     private ClipboardWatcher? _watcher;
+    private HotkeyServices? _hotkeys;
 
     public override void Initialize()
     {
@@ -28,7 +30,9 @@ public partial class App : Application
             _watcher = new ClipboardWatcher(_window.Clipboard!, TimeSpan.FromMilliseconds(500));
             _watcher.ClipboardChanged += text => _history.Add(text);
             _watcher.Start();
-            _window.Show(); 
+            _hotkeys = new HotkeyServices();
+            _hotkeys.HotKeyPressed += () => Dispatcher.UIThread.Post(() => { _window?.Show(); _window?.Activate();});
+            _hotkeys.Start();
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -43,6 +47,7 @@ public partial class App : Application
     private void Quit_Click(object? sender, EventArgs e)
     {
         _watcher?.Dispose();
+        _hotkeys?.Dispose();
         (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
     }
 }
