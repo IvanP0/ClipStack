@@ -31,9 +31,7 @@ public class ClipboardHistory
 
         return true;
     }
-
-    /// <summary>Removes the item at the given position.</summary>
-    /// <returns>true if removed, false if the index was out of range.</returns>
+    
     public bool RemoveAt(int index)
     {
         if (index < 0 || index >= Items.Count) return false;
