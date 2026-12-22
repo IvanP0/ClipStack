@@ -1,12 +1,13 @@
 using System;
 using System.Collections.ObjectModel;
+using ClipboardApp.Models;
 
 namespace ClipboardApp.Services;
 
 public class ClipboardHistory
 {
 
-    public ObservableCollection<string> Items { get; } = new();
+    public ObservableCollection<ClipItem> Items { get; } = new();
 
     public int MaxItems { get; }
 
@@ -16,16 +17,22 @@ public class ClipboardHistory
         MaxItems = maxItems;
     }
 
-    public bool Add(string? text)
+    public bool Add(ClipItem? item)
     {
-        if (string.IsNullOrWhiteSpace(text)) return false;
-
-        if (Items.Count > 0 && Items[0] == text) return false;
-
-        if (Items.Contains(text))
+        if (item is null) return false;
+        if (!item.IsImage && string.IsNullOrWhiteSpace(item.Text)) return false;
+        
+        var index = Items.IndexOf(item);
+        
+        if (Items.Count > 0 && index == 0) return false;
+        
+        if (index >= 0)
         {
-            Items.Move(Items.IndexOf(text), 0);
-        } else Items.Insert(0, text);
+            Items.Move(index, 0);
+        } else
+        {
+            Items.Insert(0, item);
+        }
         
         if (Items.Count > MaxItems) Items.RemoveAt(Items.Count - 1);
 

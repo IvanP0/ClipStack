@@ -1,6 +1,8 @@
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using System;
+using ClipboardApp.Models;
+
 
 namespace ClipboardApp.Services;
 
@@ -10,13 +12,15 @@ public class ClipboardWatcher : IDisposable
     private readonly DispatcherTimer _timer;
     private string? _lastText;
     private bool _busy;                       // prevents overlapping ticks
+    private readonly ImageStore _images;
+    private string? _lastImageHash;
+    public event Action<ClipItem>? ClipboardChanged;
     
-    public event Action<string>? ClipboardChanged;
-    
-    public ClipboardWatcher(IClipboard clipboard, TimeSpan interval)
+    public ClipboardWatcher(IClipboard clipboard, TimeSpan interval, ImageStore images)
     {
         _clipboard = clipboard;
-
+        _images = images;
+        
         _timer = new DispatcherTimer
         {
             Interval = interval
@@ -35,11 +39,30 @@ public class ClipboardWatcher : IDisposable
         {
             var text = await _clipboard.TryGetTextAsync();
 
-            if (!string.IsNullOrWhiteSpace(text) && text != _lastText)
+            if (!string.IsNullOrWhiteSpace(text))
             {
-                _lastText = text;
-                ClipboardChanged?.Invoke(text);
+                if (text != _lastText)
+                {
+                    _lastText = text;
+                    _lastImageHash = null;
+                    ClipboardChanged?.Invoke(ClipItem.FromText(text));
+                }
+
+                return;
             }
+
+            using var bitmap = await _clipboard.TryGetBitmapAsync();
+            if (bitmap is null) return;
+            
+            var (bytes, hash) = _images.Encode(bitmap);
+
+            if (hash == _lastImageHash) return;
+            
+            _lastImageHash = hash;
+            _lastText = null;
+            var path = _images.Save(bytes, hash);
+            ClipboardChanged?.Invoke(ClipItem.FromImage(path));
+
 
         }
         catch (Exception ex)

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:sys="using:System"
+        xmlns:models="using:ClipboardApp.Models"
+        xmlns:conv="using:ClipboardApp.Converters"
         x:Class="ClipboardApp.HistoryWindow"
         Title="ClipStack"
         Width="380" Height="480"
@@ -10,10 +11,17 @@
         RequestedThemeVariant="Dark"
         TransparencyLevelHint="AcrylicBlur, Transparent"
         Background="Transparent">
-    <Panel Background="#801E1E22">
+
+    <!-- the converter, registered under a name the template can use -->
+    <Window.Resources>
+        <conv:PathToBitmapConverters x:Key="PathToBitmap"/>
+    </Window.Resources>
+
+    <!-- semi-transparent tint over the blurred background -->
+    <Panel Background="#B31E1E22">
         <DockPanel Margin="12">
 
-        <!-- Header -->
+            <!-- Header -->
             <StackPanel DockPanel.Dock="Top" Margin="4,0,4,10" Spacing="2">
                 <TextBlock Text="Clipboard history"
                            FontSize="16" FontWeight="SemiBold" Foreground="#F2F2F5"/>
@@ -32,7 +40,7 @@
                         <Setter Property="Padding" Value="10,8"/>
                         <Setter Property="Margin" Value="0,0,0,6"/>
                         <Setter Property="CornerRadius" Value="8"/>
-                        <Setter Property="Background" Value="#2A2A30"/>
+                        <Setter Property="Background" Value="#CC2A2A30"/>
                     </Style>
                     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
                         <Setter Property="Background" Value="#34343C"/>
@@ -43,13 +51,24 @@
                 </ListBox.Styles>
 
                 <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="sys:String">
-                        <TextBlock Text="{Binding}"
-                                   FontSize="13"
-                                   Foreground="#E6E6EA"
-                                   TextWrapping="Wrap"
-                                   MaxLines="2"
-                                   TextTrimming="CharacterEllipsis"/>
+                    <DataTemplate x:DataType="models:ClipItem">
+                        <Panel>
+                            <!-- text items -->
+                            <TextBlock Text="{Binding Text}"
+                                       IsVisible="{Binding !IsImage}"
+                                       FontSize="13"
+                                       Foreground="#E6E6EA"
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                            <!-- image items -->
+                            <Image Source="{Binding ImagePath, Converter={StaticResource PathToBitmap}}"
+                                   IsVisible="{Binding IsImage}"
+                                   MaxHeight="120"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Left"/>
+                        </Panel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
