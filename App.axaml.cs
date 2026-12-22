@@ -52,6 +52,7 @@ public partial class App : Application
             _hotkeys = new HotkeyServices();
             _hotkeys.HotKeyPressed += () => Dispatcher.UIThread.Post(() => { _window?.Show(); _window?.Activate();});
             _hotkeys.Start();
+            _window?.ShowAtCorner();
         }
         base.OnFrameworkInitializationCompleted();
     }
