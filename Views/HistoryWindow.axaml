@@ -41,7 +41,17 @@
                                FontSize="11" FontWeight="SemiBold" Foreground="#D8D8DE"/>
                 </Border>
             </Grid>
-
+            <!-- Search -->
+            <TextBox x:Name="SearchBox"
+                     DockPanel.Dock="Top"
+                     Margin="0,0,0,10"
+                     Watermark="Search..."
+                     TextChanged="SearchBox_TextChanged"
+                     CornerRadius="10"
+                     Background="#14FFFFFF"
+                     BorderThickness="0"
+                     Padding="10,6"
+                     KeyDown="SearchBox_KeyDown"/>
             <!-- List -->
             <ListBox x:Name="HistoryList"
                      DoubleTapped="HistoryList_DoubleTapped"
@@ -65,6 +75,11 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="models:ClipItem">
                         <Grid ColumnDefinitions="Auto,*">
+                            <Grid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Remove" Click="RemoveItem_Click"/>
+                                </ContextMenu>
+                            </Grid.ContextMenu>
 
                             <!-- small type icon: "Aa" for text, a frame for images -->
                             <Border Width="28" Height="28" CornerRadius="8"

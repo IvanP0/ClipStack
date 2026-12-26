@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -6,6 +7,8 @@ using Avalonia.Media.Imaging;
 using ClipboardApp.Models;
 using ClipboardApp.Services;
 using Avalonia;
+using System.Threading.Tasks;
+using Avalonia.Interactivity;
 
 namespace ClipboardApp;
 
@@ -48,20 +51,7 @@ public partial class HistoryWindow : Window
     private async void HistoryList_DoubleTapped(object? sender, TappedEventArgs e)
     {
         if (HistoryList.SelectedItem is not ClipItem item) return;
-        if (Clipboard is null) return;
-
-        if (item.IsImage)
-        {
-            // full-size image for pasting (not the thumbnail); no `using`, the clipboard may still need it
-            var bitmap = new Bitmap(item.ImagePath!);
-            await Clipboard.SetBitmapAsync(bitmap);
-        }
-        else
-        {
-            await Clipboard.SetTextAsync(item.Text);
-        }
-
-        Hide();
+        await CopyAndHideAsync(item);
     }
     public void ShowAtCorner()
     {
@@ -76,7 +66,66 @@ public partial class HistoryWindow : Window
             Position = new PixelPoint(area.Right - widthPx - gap, area.Y + gap);
         }
 
+        SearchBox.Text = string.Empty;
         Show();
         Activate();
+        SearchBox.Focus();
+    }
+
+    private void SearchBox_TextChanged(object? sender, TextChangedEventArgs e) => ApplyFilter();
+    
+    private async Task CopyAndHideAsync(ClipItem item)
+    {
+        if (Clipboard is null) return;
+
+        if (item.IsImage)
+        {
+            var bitmap = new Bitmap(item.ImagePath!);
+            await Clipboard.SetBitmapAsync(bitmap);
+        }
+        else
+        {
+            await Clipboard.SetTextAsync(item.Text);
+        }
+
+        Hide();
+    }
+    
+    private async void SearchBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        
+        var item = HistoryList.Items.OfType<ClipItem>().FirstOrDefault();
+        
+        if (item is null) return;
+        e.Handled = true;
+        await CopyAndHideAsync(item);
+
+    }
+    
+    private void RemoveItem_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as MenuItem)?.DataContext is not ClipItem item) return;
+        
+        if (_history is null) return;
+        
+        _history.Remove(item);
+        ApplyFilter();
+    }
+    
+    private void ApplyFilter()
+    {
+        if (_history is null) return;
+        
+        var query = SearchBox.Text;
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            HistoryList.ItemsSource = _history.Items;
+            return;
+        }
+
+        HistoryList.ItemsSource = _history.Items
+            .Where(item => !item.IsImage && item.Text!.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 }

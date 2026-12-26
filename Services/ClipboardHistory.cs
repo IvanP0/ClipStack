@@ -51,4 +51,10 @@ public class ClipboardHistory
     {
         Items.Clear();
     }
+    // Input: the item to remove. Output: true if it was found and removed.
+    public bool Remove(ClipItem item)
+    {
+        return RemoveAt(Items.IndexOf(item));
+
+    }
 }
