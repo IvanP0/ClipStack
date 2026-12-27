@@ -81,4 +81,5 @@ public class ClipboardWatcher : IDisposable
         Stop();
         _timer.Tick -= OnTick;
     }
+    
 }

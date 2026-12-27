@@ -71,18 +71,22 @@
                         <Setter Property="Background" Value="#665E8BFF"/>
                     </Style>
                 </ListBox.Styles>
-
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="models:ClipItem">
-                        <Grid ColumnDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+
+                            <!-- right-click menu -->
                             <Grid.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Remove" Click="RemoveItem_Click"/>
+                                    <MenuItem Header="Pin / Unpin"       Click="TogglePin_Click" IsVisible="{Binding !IsImage}"/>
+                                    <MenuItem Header="Save to Downloads" Click="SaveImage_Click" IsVisible="{Binding IsImage}"/>
+                                    <MenuItem Header="Remove"            Click="RemoveItem_Click"/>
                                 </ContextMenu>
                             </Grid.ContextMenu>
 
-                            <!-- small type icon: "Aa" for text, a frame for images -->
-                            <Border Width="28" Height="28" CornerRadius="8"
+                            <!-- column 0: type icon -->
+                            <Border Grid.Column="0"
+                                    Width="28" Height="28" CornerRadius="8"
                                     Background="#1AFFFFFF" Margin="0,0,10,0"
                                     VerticalAlignment="Top">
                                 <Panel>
@@ -95,6 +99,7 @@
                                 </Panel>
                             </Border>
 
+                            <!-- column 1: content -->
                             <Panel Grid.Column="1" VerticalAlignment="Center">
                                 <!-- text items -->
                                 <TextBlock Text="{Binding Text}"
@@ -111,6 +116,14 @@
                                            MaxHeight="110" Stretch="Uniform"/>
                                 </Border>
                             </Panel>
+
+                            <!-- column 2: pin marker -->
+                            <TextBlock Grid.Column="2"
+                                       Text="📌"
+                                       FontSize="12"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Top"
+                                       IsVisible="{Binding IsPinned}"/>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

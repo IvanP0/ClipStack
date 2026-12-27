@@ -34,15 +34,17 @@ public partial class App : Application
 
             var saved = _historyStorage.Load();
             saved.Reverse();
-            foreach (var item in saved)
+            foreach (var entry in saved)
             {
-                _history.Add(ClipItem.FromText(item));
+                var item = ClipItem.FromText(entry.Text);
+                _history.Add(item);
+                if (entry.Pinned) _history.TogglePin(item);
             }
-            _history.Items.CollectionChanged += (_, _) => 
+            _history.Changed += () => 
                 _historyStorage.Save(
                     _history.Items
                         .Where(item => !item.IsImage)
-                        .Select(item => item.Text!)
+                        .Select(item => new SavedItem(item.Text!, item.IsPinned))
                     );
             _window = new HistoryWindow(_history);
             _watcher = new ClipboardWatcher(_window.Clipboard!, TimeSpan.FromMilliseconds(500), _imageStore );
@@ -70,5 +72,10 @@ public partial class App : Application
         _hotkeys?.Dispose();
         _imageStore?.DeleteAll();
         (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
+    }
+    private void ClearHistory_Click(object? sender, EventArgs e)
+    {
+        _history?.Clear();
+        _imageStore?.DeleteAll();
     }
 }

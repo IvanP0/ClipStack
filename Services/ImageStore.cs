@@ -27,6 +27,7 @@ public class ImageStore
 
     public string Save(byte[] bytes, string hash)
     {
+        Directory.CreateDirectory(_folder);
         var path = Path.Combine(_folder, $"{hash}.png");
         if (!File.Exists(path))
         {

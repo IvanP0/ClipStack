@@ -17,4 +17,5 @@ sealed class Program
             .With(new MacOSPlatformOptions { ShowInDock = false })
             .WithInterFont()
             .LogToTrace();
+    
 }

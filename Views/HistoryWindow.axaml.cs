@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -8,7 +9,9 @@ using ClipboardApp.Models;
 using ClipboardApp.Services;
 using Avalonia;
 using System.Threading.Tasks;
+using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
+using Path = Avalonia.Controls.Shapes.Path;
 
 namespace ClipboardApp;
 
@@ -44,7 +47,7 @@ public partial class HistoryWindow : Window
 
 // keep the count badge in sync
         CountText.Text = _history.Items.Count.ToString();
-        _history.Items.CollectionChanged += (_, _) => CountText.Text = _history.Items.Count.ToString();
+        _history.Changed += () => CountText.Text = _history.Items.Count.ToString();
 
     }
     
@@ -53,6 +56,7 @@ public partial class HistoryWindow : Window
         if (HistoryList.SelectedItem is not ClipItem item) return;
         await CopyAndHideAsync(item);
     }
+    
     public void ShowAtCorner()
     {
         var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
@@ -128,4 +132,32 @@ public partial class HistoryWindow : Window
             .Where(item => !item.IsImage && item.Text!.Contains(query, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
+    private void TogglePin_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as MenuItem)?.DataContext is not ClipItem item) return;
+        _history?.TogglePin(item);
+        ApplyFilter();
+    }
+
+    private void SaveImage_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as MenuItem)?.DataContext is not ClipItem item) return;
+        if (!item.IsImage) return;
+        try
+        {
+            var downloads = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "Downloads");
+
+            var file = $"ClipStack-{DateTime.Now:yyyyMMdd-HHmmss}.png";
+            var destination = System.IO.Path.Combine(downloads, file);
+
+            File.Copy(item.ImagePath!, destination);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not save image: {ex.Message}");
+        }
+    }
+    
+    
 }
