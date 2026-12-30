@@ -124,9 +124,9 @@ ClipboardApp/
 
 ## 🗺️ Roadmap
 
-- [o] 🔍 Search / filter the history
+- [ ] 🔍 Search / filter the history
 - [ ] 🔑 Skip items copied from password managers
-- [o] 📌 Pin favourite items
+- [ ] 📌 Pin favourite items
 
 ## 🧰 Built with
 
