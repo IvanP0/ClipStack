@@ -124,11 +124,9 @@ ClipboardApp/
 
 ## 🗺️ Roadmap
 
-- [ ] 🔍 Search / filter the history
+- [o] 🔍 Search / filter the history
 - [ ] 🔑 Skip items copied from password managers
-- [ ] 📌 Pin favourite items
-- [ ] ⚙️ Settings (history size, hotkey, disable saving)
-- [ ] 🤖 GitHub Actions build + release
+- [o] 📌 Pin favourite items
 
 ## 🧰 Built with
 
